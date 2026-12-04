@@ -1,0 +1,129 @@
+{
+  "card": {
+    "containerTotalNum": 6,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "title",
+        "xPosition": 48,
+        "yPosition": 16,
+        "width": 267,
+        "height": 28,
+        "content": ""
+      },
+      {
+        "containerID": 2,
+        "containerName": "lane",
+        "xPosition": 16,
+        "yPosition": 52,
+        "width": 57,
+        "height": 224,
+        "content": ""
+      },
+      {
+        "containerID": 3,
+        "containerName": "cardDest",
+        "xPosition": 73,
+        "yPosition": 52,
+        "width": 214,
+        "height": 224,
+        "content": ""
+      },
+      {
+        "containerID": 4,
+        "containerName": "min",
+        "xPosition": 287,
+        "yPosition": 52,
+        "width": 49,
+        "height": 224,
+        "content": ""
+      }
+    ],
+    "imageObject": [
+      {
+        "containerID": 5,
+        "containerName": "icon",
+        "xPosition": 16,
+        "yPosition": 18,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "containerID": 6,
+        "containerName": "logo",
+        "xPosition": 323,
+        "yPosition": 5,
+        "width": 24,
+        "height": 24
+      }
+    ]
+  },
+  "expanded": {
+    "containerTotalNum": 7,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "title",
+        "xPosition": 56,
+        "yPosition": 16,
+        "width": 483,
+        "height": 28,
+        "content": ""
+      },
+      {
+        "containerID": 2,
+        "containerName": "lane",
+        "xPosition": 24,
+        "yPosition": 52,
+        "width": 57,
+        "height": 224,
+        "content": ""
+      },
+      {
+        "containerID": 3,
+        "containerName": "car",
+        "xPosition": 81,
+        "yPosition": 52,
+        "width": 48,
+        "height": 224,
+        "content": ""
+      },
+      {
+        "containerID": 4,
+        "containerName": "expandedDest",
+        "xPosition": 129,
+        "yPosition": 52,
+        "width": 374,
+        "height": 224,
+        "content": ""
+      },
+      {
+        "containerID": 5,
+        "containerName": "min",
+        "xPosition": 503,
+        "yPosition": 52,
+        "width": 49,
+        "height": 224,
+        "content": ""
+      }
+    ],
+    "imageObject": [
+      {
+        "containerID": 6,
+        "containerName": "icon",
+        "xPosition": 24,
+        "yPosition": 18,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "containerID": 7,
+        "containerName": "logo",
+        "xPosition": 547,
+        "yPosition": 5,
+        "width": 24,
+        "height": 24
+      }
+    ]
+  }
+}

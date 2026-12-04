@@ -248,9 +248,16 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
   }
 
   // Persist the home station across sessions so returning users land on their
-  // board immediately instead of waiting on a launch screen.
+  // board immediately instead of waiting on a launch screen. The Dashboard widget
+  // reads both keys: which station, and whether it follows GPS or is pinned.
   function persistStation() {
-    if (currentStation) void bridge.setLocalStorage('lastStation', currentStation.code)
+    if (!currentStation) return
+    void bridge.setLocalStorage('lastStation', currentStation.code).then(ok => {
+      if (!ok) console.warn('could not save lastStation')
+    })
+    void bridge.setLocalStorage('stationMode', isPinned ? 'pinned' : 'gps').then(ok => {
+      if (!ok) console.warn('could not save stationMode')
+    })
   }
 
   function startTimer() {

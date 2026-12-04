@@ -13,6 +13,7 @@
       "whitelist": [
         "https://api.wmata.com",
         "https://tiles.openfreemap.org",
+        "https://metrotracker-widget.vercel.app",
         "https://www.ltrademark.com",
         "https://github.com"
       ]
