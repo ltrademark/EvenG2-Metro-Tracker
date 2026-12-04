@@ -1,10 +1,13 @@
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3986fad4-3a15-448f-819c-22b89bd18e30" />
 
-
 ---
 
 <div align="center">
-  <img width="144" height="144" alt="image" src="/src/assets/app-icon.svg" />
+  <picture width="144" height="144">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/8cc0c380-d2cb-4097-8b64-bb8843fcee63">
+    <source media="(prefers-color-scheme: light)" srcset="https://github.com/user-attachments/assets/8c492a5d-5935-42e1-a9b6-abbcb17a143a">
+    <img alt="MetroTracker" src="https://github.com/user-attachments/assets/8c492a5d-5935-42e1-a9b6-abbcb17a143a" />
+  </picture>
   <h1>MetroTracker</h1>
   <p>Real-time Washington DC Metro tracker for Even Realities G2 smart glasses. The glasses show a live arrivals board carrying line, destination, and minutes to arrival, mirroring the departure signs in the stations. Look up and the board gives way to a track view of where you and the trains around you are along the line. The companion phone app adds an interactive map of the whole rail network, station search, and a <b>Live View</b> of trains moving across the map in real time. Data comes from the official <a href="https://developer.wmata.com" target="_blank">WMATA</a> API.</p>
   <a href="https://hub.evenrealities.com/landing?package_id=com.ltrademark.wmatatracker" target="_blank">
