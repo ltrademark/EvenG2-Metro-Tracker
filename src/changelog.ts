@@ -3,8 +3,6 @@
 // which they had, leaving the modal saying 0.6.0 beside a 0.6.1 badge on the map.
 //
 // User-facing copy only. See changes.md for the full log.
-//
-// 0.7.2 is a map fix, described the way users saw it: a watermark over the map.
 import { APP_VERSION } from './version'
 export interface ChangelogEntry {
   version: string
@@ -14,7 +12,8 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry = {
   version: APP_VERSION,
   changes: [
-    'Fixed the "API key required" message covering parts of the map',
-    'The map now comes from OpenFreeMap and looks the same as before',
+    'Add MetroTracker to your glasses Dashboard to see the next trains at a glance',
+    'The widget follows your nearest station, or the one you pin, and its icon shows which',
+    'Expand the widget to see car counts too',
   ],
 }

@@ -4,6 +4,14 @@ A running log of every change, newest version first. MetroTracker is a real-time
 DC Metro (WMATA) tracker for the Even Realities G2 smart glasses, with a companion
 phone web-app map.
 
+## v0.7.4
+
+### Dashboard widget
+- **MetroTracker on your glasses Dashboard.** A new widget shows the next trains at your station, with the same columns as the glasses timetable, without opening the app.
+- **It follows you.** The widget shows your nearest station, or the one you pinned, and its location icon shows which.
+- **Expand it for more.** The expanded view adds car counts and longer destination names.
+- Widgets need a recent Even Realities app.
+
 ## v0.7.3
 
 ### Phone app
