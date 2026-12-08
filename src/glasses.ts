@@ -7,6 +7,7 @@ import type {
 } from '@evenrealities/even_hub_sdk'
 import type { Station, Train } from './wmata'
 import { APP_VERSION } from './version'
+import { prefs, formatClock, formatDistance, distanceNegligible } from './prefs'
 
 export type GlassesView = 'splash' | 'stations' | 'timetable' | 'liveview' | 'calibrate'
 
@@ -159,15 +160,14 @@ function lst(
 }
 
 function clock(): string {
-  return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  return formatClock()
 }
 
 // Bottom-right status: distance + clock, e.g. "0.1mi • 2:45 PM". The distance
 // is dropped when it would read 0.0 (at the station) or there's no GPS fix.
 function statusStr(distKm: number): string {
-  const mi = distKm * 0.621371
   const clk = clock()
-  return mi >= 0.05 ? `${mi.toFixed(1)}mi • ${clk}` : clk
+  return prefs.showDistance && !distanceNegligible(distKm) ? `${formatDistance(distKm)} • ${clk}` : clk
 }
 
 function fmtMin(min: string): string {
@@ -340,6 +340,17 @@ const LIVE_CLOCK_X = W - 4 - LIVE_CLOCK_W                       // 397
 // Right-align inside a fixed box by padding with space glyphs. The other views
 // right-align by positioning the box, which an in-place upgrade can't do, since
 // TextContainerUpgrade carries content and never geometry.
+// The landing and timetable status line: a fixed box against the right edge, with
+// its text right-aligned by padding. The text changes length in place (distance
+// on or off, 9.9 to 10.0, 12 or 24 hour), and an in-place update can't move the
+// box, so a box sized to the old text would leave the new text out of position.
+const STATUS_W = getTextWidth('99.9mi • 12:00 AM') + 12
+const STATUS_X = W - STATUS_W
+function statusText(status: string): string {
+  const pad = Math.max(0, Math.round((STATUS_W - 4 - getTextWidth(status)) / SPACE_W))
+  return ' '.repeat(pad) + status
+}
+
 function padLeftTo(text: string, boxW: number): string {
   const pad = Math.max(0, Math.round((boxW - SAFE - getTextWidth(text)) / SPACE_W))
   return ' '.repeat(pad) + text
@@ -487,6 +498,9 @@ export class GlassesDisplay {
   // successful rebuild, so a dropped or failed render is always retried rather
   // than being mistaken for "already drawn".
   private _renderedStationsSig = ''
+  // The stations behind each row of that list, in row order, so a tap resolves
+  // against what the rider actually saw.
+  private _renderedStations: Station[] = []
   private _view: GlassesView = 'splash'
   private _trainGroup: '1' | '2' = '1'
   private _timetableStation: Station | null = null
@@ -549,6 +563,10 @@ export class GlassesDisplay {
 
   get renderedStationsSig(): string {
     return this._renderedStationsSig
+  }
+
+  get renderedStations(): readonly Station[] {
+    return this._renderedStations
   }
 
   // Set from the motion detector. Held as state rather than passed per-render so
@@ -705,8 +723,12 @@ export class GlassesDisplay {
       console.warn('Splash logo render failed:', err)
     }
 
+    this.startupResult = result
     return result === 0
   }
+
+  /** What createStartUpPageContainer last returned, for diagnostics. */
+  startupResult: number | null = null
 
   // ── Tilt calibration (DEV only) ────────────────────────────────────────
   //
@@ -769,9 +791,7 @@ export class GlassesDisplay {
       const items = stationItems(currentStation, nearbyStations, currentStation.code, false)
       const listH = Math.min(items.length, MAX_VISIBLE) * ROW_PITCH + 10
 
-      const status = statusStr(distKm)
-      const statusW = getTextWidth(status)
-      const statusX = W - 4 - statusW
+      const status = statusText(statusStr(distKm))
 
       // IDs 1–3 are always present; the in-transit badge is ID 4 when shown, so
       // the declared count stays 1..N either way.
@@ -783,7 +803,7 @@ export class GlassesDisplay {
           containerTotalNum: badges.length + 2,
           imageObject: badges,
           textObject: [
-            txt(2, 'clock', statusX, 258, statusW + 4, LH, status),
+            txt(2, 'clock', STATUS_X, 258, STATUS_W, LH, status),
           ],
           // Landing list: near-full-width selection cursor (itemWidth), no marker.
           listObject: [lst(1, 'stations', LIST_X, 4, LIST_W, listH, items, true, LIST_BW, LIST_RADIUS, true, LIST_PAD, LIST_ITEM_W)],
@@ -796,6 +816,7 @@ export class GlassesDisplay {
       // acting on a screen the user can't see.
       this._view = 'stations'
       this._renderedStationsSig = sig
+      this._renderedStations = [currentStation, ...nearbyStations.slice(0, MAX_STATIONS - 1)]
       this._liveDirty = true   // this rebuild replaced the live containers
       await this._pushBadges(3, 4, locationOn)
     })
@@ -856,9 +877,7 @@ export class GlassesDisplay {
     const items = stationWindow(currentStation, nearbyStations, station.code)
     const listH = Math.min(items.length, MAX_VISIBLE) * ROW_PITCH + 10
 
-    const status = statusStr(distKm)
-    const statusW = getTextWidth(status)
-    const statusX = W - 4 - statusW
+    const status = statusText(statusStr(distKm))
 
     // IDs 1–9 are always present; the in-transit badge is ID 10 when shown.
     const badges = [img(9, 'loc', LOC_X, LOC_Y, LOC_SIZE, LOC_SIZE)]
@@ -876,7 +895,7 @@ export class GlassesDisplay {
           // left/right borders (not inset like the text columns).
           txt(5, 'divider', PANEL_X,  46, PANEL_W,      2, '', false, PANEL_BW),
           txt(6, 'hdr',     PANEL_IX, 54, PANEL_IW,    LH, TABLE_HEADER),
-          txt(8, 'clock',   statusX, 258, statusW + 4, LH, status),
+          txt(8, 'clock',   STATUS_X, 258, STATUS_W, LH, status),
         ],
         listObject: [
           // Left list: display-only (no selection border), but same padding as
@@ -1093,9 +1112,9 @@ export class GlassesDisplay {
     await this._upgradeText(
       CLOCK_ID[this._view],
       'clock',
-      // The live view's box is fixed and left-anchored, so its content is padded
-      // to sit where the other views position the box itself.
-      this._view === 'liveview' ? padLeftTo(status, LIVE_CLOCK_W) : status,
+      // Every view's box is fixed, so the content is padded to sit against its
+      // right edge.
+      this._view === 'liveview' ? padLeftTo(status, LIVE_CLOCK_W) : statusText(status),
     )
   }
 }

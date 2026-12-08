@@ -1,5 +1,6 @@
 import { ImuReportPace } from '@evenrealities/even_hub_sdk'
 import type { EvenAppBridge } from '@evenrealities/even_hub_sdk'
+import { prefs, TILT_THRESHOLDS } from './prefs'
 
 // Head-tilt gesture: look up to reveal the live strip, return to level to dismiss.
 //
@@ -59,8 +60,11 @@ const PITCH_SIGN = 1
 // Both are degrees above resting, derived from a measured 27.2 degree look-up:
 // enter at 60% of it, exit at 30%. Looking down measures -19.7, so the dismissed
 // direction stays far from the enter threshold.
-const ENTER_DEG = 16
-const EXIT_DEG = 8
+//
+// The pair comes from the sensitivity setting in prefs.ts; 'normal' is 16 to
+// enter and 8 to exit.
+const enterDeg = () => TILT_THRESHOLDS[prefs.tiltSensitivity].enter
+const exitDeg = () => TILT_THRESHOLDS[prefs.tiltSensitivity].exit
 
 // The tilt has to be *held*. Scanning an arrival board sweeps the head through
 // plenty of angles, while a deliberate reveal is a sustained pose, and dwell is
@@ -317,7 +321,7 @@ export class TiltDetector {
     // postpones it. Nothing distinguishes "wrong reference" from "sustained lean"
     // by reading alone, so the reference is anchored to a measured constant instead
     // and the whole problem is avoided at the seed.
-    if (this._state === 'level' && Math.abs(instant) < EXIT_DEG) {
+    if (this._state === 'level' && Math.abs(instant) < exitDeg()) {
       const a = emaAlpha(dt, REST_TAU_MS)
       this._restMag += (mag - this._restMag) * a
       this._restAxis += (axis - this._restAxis) * a
@@ -334,10 +338,10 @@ export class TiltDetector {
     // Hysteresis: which threshold applies depends on where we already are.
     const want: TiltState =
       this._state === 'up'
-        ? this._pitchDeg >= EXIT_DEG
+        ? this._pitchDeg >= exitDeg()
           ? 'up'
           : 'level'
-        : this._pitchDeg >= ENTER_DEG
+        : this._pitchDeg >= enterDeg()
           ? 'up'
           : 'level'
 

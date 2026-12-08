@@ -76,6 +76,10 @@ export class LocationManager {
   private _motion: MotionState = 'stationary'
   private _heading: number | null = null
   private _staleTimer: ReturnType<typeof setInterval> | null = null
+  // For the debug report: how many fixes arrived, and the recent motion changes
+  // with the speed and reason behind each.
+  private _fixCount = 0
+  private _history: { t: number; from: MotionState; to: MotionState; mps: number; why: 'speed' | 'stale' }[] = []
 
   constructor(
     bridge: EvenAppBridge,
@@ -101,6 +105,16 @@ export class LocationManager {
     return this._heading
   }
 
+  /** Fix count, fix age and recent motion changes, for the debug report. */
+  get stats() {
+    const clock = (t: number) => new Date(t).toISOString().slice(11, 19)
+    return {
+      fixes: this._fixCount,
+      lastFixAgeSeconds: this._lastFix ? Math.round((Date.now() - this._lastFix.t) / 1000) : null,
+      motionChanges: this._history.map(h => `${clock(h.t)} ${h.from}->${h.to} @${h.mps.toFixed(1)}m/s (${h.why})`),
+    }
+  }
+
   /** Smoothed ground speed in m/s — exposed for debugging and display. */
   get speedMps(): number {
     return this._speedMps
@@ -121,7 +135,7 @@ export class LocationManager {
       if (!this._lastFix) return
       if (Date.now() - this._lastFix.t < STALE_FIX_MS) return
       this._speedMps = 0
-      this._setMotion('stationary')
+      this._setMotion('stationary', 'stale')
     }, 30_000)
   }
 
@@ -136,14 +150,17 @@ export class LocationManager {
     void this._bridge.stopAppLocationUpdates()
   }
 
-  private _setMotion(next: MotionState) {
+  private _setMotion(next: MotionState, why: 'speed' | 'stale' = 'speed') {
     if (next === this._motion) return
+    this._history.push({ t: Date.now(), from: this._motion, to: next, mps: this._speedMps, why })
+    if (this._history.length > 20) this._history.shift()
     this._motion = next
     this._onMotionChange?.(next)
   }
 
   private _handle(loc: AppLocation) {
     const { latitude, longitude } = loc
+    this._fixCount++
     this._updateMotion(loc)
     this._onPositionUpdate(latitude, longitude)
 

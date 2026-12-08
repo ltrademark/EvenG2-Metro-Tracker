@@ -8,6 +8,8 @@ import { LocationManager } from './location'
 import { LiveStripController, chooseLineAndDirection } from './live'
 import { TiltDetector, TiltCalibrator, TiltCalibrationRunner } from './tilt'
 import type { ImuSample } from './tilt'
+import { prefs, loadPrefs, savePref } from './prefs'
+import type { Prefs } from './prefs'
 
 export interface AppBridgeAdapter {
   setStations(stations: Station[]): void
@@ -21,8 +23,25 @@ export interface AppBridgeAdapter {
   getCurrentStationCode(): string | null
 }
 
+export type WidgetView = 'location' | 'favourite' | 'alerts'
+
+export interface WidgetSettings {
+  view: WidgetView
+  favourite: string | null
+}
+
 export interface BridgeControls {
   pinStation(code: string): void
+  /** App preferences kept in the Even app's storage; '' when never set. */
+  getSetting(key: string): Promise<string>
+  setSetting(key: string, value: string): Promise<boolean>
+  /** Saves a Glass UI preference and applies it to the glasses straight away. */
+  setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): Promise<boolean>
+  /** App state for the debug report in Settings. No coordinates, only stations. */
+  diagnostics(): Promise<Record<string, Record<string, unknown>>>
+  getWidgetSettings(): Promise<WidgetSettings>
+  setWidgetView(view: WidgetView): Promise<boolean>
+  setWidgetFavourite(code: string): Promise<boolean>
   unpin(): void
   forceRefresh(): Promise<void>
   startLocation(): void
@@ -120,6 +139,9 @@ export function journeyStations(current: Station, heading: number, limit = 7): S
 export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeControls> {
   const bridge = (await waitForEvenAppBridge()) as BridgeWithBackgroundState
   wmataClient.setBridge(bridge)
+
+  // Before anything draws, so the first status line already uses them.
+  await loadPrefs(bridge)
 
   adapter.onStatusChanged('Loading stations…')
   const stations = await wmataClient.loadStations()
@@ -248,15 +270,16 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
   }
 
   // Persist the home station across sessions so returning users land on their
-  // board immediately instead of waiting on a launch screen. The Dashboard widget
-  // reads both keys: which station, and whether it follows GPS or is pinned.
+  // board immediately instead of waiting on a launch screen.
   function persistStation() {
     if (!currentStation) return
-    void bridge.setLocalStorage('lastStation', currentStation.code).then(ok => {
-      if (!ok) console.warn('could not save lastStation')
-    })
-    void bridge.setLocalStorage('stationMode', isPinned ? 'pinned' : 'gps').then(ok => {
-      if (!ok) console.warn('could not save stationMode')
+    void save('lastStation', currentStation.code)
+  }
+
+  function save(key: string, value: string): Promise<boolean> {
+    return bridge.setLocalStorage(key, value).then(ok => {
+      if (!ok) console.warn(`could not save ${key}`)
+      return ok
     })
   }
 
@@ -277,13 +300,25 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
   // Upcoming stops while riding, nearest stops otherwise. Journey ordering needs
   // route geometry (loaded by the web app on mount) and a confident heading, so
   // every unmet precondition falls through to the distance-based list.
+  // Which ordering the list last used, and why, for the debug report.
+  let listMode = 'distance'
   function listForStation(station: Station): Station[] {
-    if (locationManager?.motion === 'transit') {
+    if (!prefs.followJourney) {
+      listMode = 'distance (follow my journey is off)'
+    } else if (locationManager?.motion === 'transit') {
       const heading = locationManager.heading
       if (heading !== null) {
         const journey = journeyStations(station, heading)
-        if (journey) return journey
+        if (journey) {
+          listMode = 'journey'
+          return journey
+        }
+        listMode = 'distance (in transit, but no line matched the heading)'
+      } else {
+        listMode = 'distance (in transit, but no heading yet)'
       }
+    } else {
+      listMode = 'distance'
     }
     return nearbyStations(stations, userLat, userLon, station.code)
   }
@@ -292,6 +327,8 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
     bridge,
     stations,
     (station) => {
+      // The widget's location view follows GPS alone, whatever is pinned on the map.
+      void save('lastSeenStation', station.code)
       if (isPinned) return
       currentStation = station
       nearby = listForStation(station)
@@ -314,6 +351,7 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
       // Boarding or alighting changes both the badge and what the list should
       // show, so refresh rather than waiting up to 30s for the next tick.
       glassesDisplay.setInTransit(motion === 'transit')
+      totals.motionRefreshes++
       // The live view's in-transit badge is an image push, and an image can't be
       // un-pushed in place, so clearing it needs a rebuild. Motion changes only on
       // boarding or alighting, so this is rare enough to be worth the rebuild.
@@ -404,14 +442,26 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
       }
     : null
 
+  // Running totals for the debug report. Unlike the dev trace these exist in
+  // released builds too, which is where the reports come from.
+  const totals = {
+    events: {} as Record<string, number>,
+    imuSamples: 0,
+    reveals: 0,
+    dismisses: 0,
+    motionRefreshes: 0,
+  }
+
   const tilt = new TiltDetector(
     bridge,
     () => {
+      totals.reveals++
       if (trace) trace.reveals++
       lastInteractionAt = Date.now()
       showLive()
     },
     () => {
+      totals.dismisses++
       if (trace) trace.dismisses++
       lastInteractionAt = Date.now()
       hideLive()
@@ -435,18 +485,19 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
   // platform or a tunnel is exactly where fixes stop. That gate would arm the
   // gesture on the street and disarm it where the reveal matters. The view gate
   // is the strong one, since reaching a timetable takes a deliberate press.
-  // Past the 2 minutes the submission QA script spends idling: "After 2 minutes
+  // The idle timeout is a setting, and its shortest choice (the 3 minute default)
+  // stays past the 2 minutes the submission QA script spends idling: "After 2 minutes
   // idle the app is still alive and responsive." At 90s the sensor had already
   // disarmed by the time that check ends, so a reviewer who idled and then tried
   // the documented look-up would have found the headline gesture dead and had no
   // way to know a press would revive it. The extra 90s of standby is worth far
   // less than the feature reading as broken on review.
-  const TILT_IDLE_MS = 180_000
 
   function tiltShouldBeArmed(): boolean {
     if (!startupOk) return false        // imuControl is ignored before startup lands
     if (!foreground) return false
     if (calibrator) return true         // calibration needs the sensor on any view
+    if (!prefs.tiltEnabled) return false
     // Both the drawn view and the intent have to be somewhere the gesture means
     // something. The drawn view alone lags by a render, so a back press out of the
     // timetable would leave the sensor powered over the station list until the
@@ -457,7 +508,7 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
     const intentOk = viewIntent === 'timetable' || viewIntent === 'liveview'
     if (!drawnOk || !intentOk) return false
     // A board left untouched is a board nobody is about to tilt at.
-    return Date.now() - lastInteractionAt <= TILT_IDLE_MS
+    return prefs.tiltTimeout === 0 || Date.now() - lastInteractionAt <= prefs.tiltTimeout * 1000
   }
 
   function syncTilt() {
@@ -516,6 +567,11 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
     // IMU reports arrive several times a second, far more often than every other
     // event combined, so they are matched first and returned immediately: the
     // highest-frequency event in the app costs one integer compare.
+    if (sys) {
+      const key = sysType === undefined ? 'undefined' : String(sysType)
+      totals.events[key] = (totals.events[key] ?? 0) + 1
+      if (sys.imuData) totals.imuSamples++
+    }
     if (trace && sys) {
       trace.sysEvents++
       const key = sysType === undefined ? 'undefined' : String(sysType)
@@ -667,11 +723,10 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
 
       case 'stations':
         if (isPress) {
-          // Resolve which station the user scrolled to before pressing.
-          // List order: [currentStation, ...nearby] — matches showStations item order.
+          // Resolve the row against the list on screen, not the live nearby set,
+          // which a GPS fix can reorder before the redraw lands.
           const idx = event.listEvent?.currentSelectItemIndex ?? 0
-          const stationList = currentStation ? [currentStation, ...nearby] : nearby
-          const selected = stationList[idx] ?? currentStation ?? undefined
+          const selected = glassesDisplay.renderedStations[idx] ?? currentStation ?? undefined
           void doRefresh(true, selected)
         } else if (isDoublePress) {
           // Top-level back gesture exits the plugin. Mode 1 pops the OS exit
@@ -737,7 +792,7 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
         `imuEvents=${trace.imuEvents}/${trace.sysEvents} sysTypes=${JSON.stringify(trace.sysTypes)}`,
         `edges: ${trace.reveals} reveal / ${trace.dismisses} dismiss`,
         `drawn=${glassesDisplay.view} intent=${viewIntent}`,
-        `armPolicy=${tiltShouldBeArmed()}`,
+        `armPolicy=${tiltShouldBeArmed()} (startupOk=${startupOk} result=${glassesDisplay.startupResult} foreground=${foreground})`,
         `idle=${Math.round((Date.now() - lastInteractionAt) / 1000)}s`,
       ].join('  ')
 
@@ -835,6 +890,86 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
       nearby = nearbyStations(stations, station.lat, station.lon, station.code)
       persistStation()
       void doRefresh()  // doRefresh computes distance + notifies both UIs
+    },
+    async diagnostics() {
+      const stored = Object.fromEntries(
+        await Promise.all(
+          ['lastStation', 'lastSeenStation', 'widgetView', 'widgetFavourite', 'stationView'].map(
+            async k => [k, (await bridge.getLocalStorage(k).catch(() => '')) || '(unset)'],
+          ),
+        ),
+      )
+      return {
+        glasses: {
+          startupOk,
+          startupResult: glassesDisplay.startupResult,
+          foreground,
+          drawnView: glassesDisplay.view,
+          intent: viewIntent,
+        },
+        tilt: {
+          ...tilt.debug,
+          armPolicy: tiltShouldBeArmed(),
+          idleSeconds: Math.round((Date.now() - lastInteractionAt) / 1000),
+          reveals: totals.reveals,
+          dismisses: totals.dismisses,
+          imuSamples: totals.imuSamples,
+        },
+        // Event types: 0 click, 1/2 scroll, 3 double click, 4/5 foreground
+        // enter/exit, 6 abnormal exit, 7 system exit, 8 IMU, 9/10 long press.
+        events: totals.events,
+        location: {
+          hasFix: userLat !== 0 || userLon !== 0,
+          motion: locationManager.motion,
+          speedMps: Math.round(locationManager.speedMps * 10) / 10,
+          heading: locationManager.heading === null ? null : Math.round(locationManager.heading),
+          currentStation: currentStation ? `${currentStation.code} ${currentStation.name}` : null,
+          viewedStation: viewedStation ? `${viewedStation.code} ${viewedStation.name}` : null,
+          pinned: isPinned,
+          distanceKm: Math.round(currentDistKm * 10) / 10,
+          nearby: nearby.map(s => s.code).join(','),
+          routesFailed,
+        },
+        transit: {
+          motion: locationManager.motion,
+          badgeShown: glassesDisplay.inTransit,
+          listMode,
+          refreshesFromMotion: totals.motionRefreshes,
+          ...locationManager.stats,
+        },
+        prefs: { ...prefs },
+        stored,
+      }
+    },
+    async setPref(key, value) {
+      const ok = await savePref(bridge, key, value)
+      if (key === 'followJourney' && !isPinned && currentStation) nearby = listForStation(currentStation)
+      syncTilt()
+      // Units, clock and distance are drawn in the status line, so redraw it.
+      void doRefresh()
+      return ok
+    },
+    getSetting(key) {
+      return bridge.getLocalStorage(key).catch(() => '')
+    },
+    setSetting(key, value) {
+      return save(key, value)
+    },
+    async getWidgetSettings() {
+      const [view, favourite] = await Promise.all([
+        bridge.getLocalStorage('widgetView').catch(() => ''),
+        bridge.getLocalStorage('widgetFavourite').catch(() => ''),
+      ])
+      return {
+        view: view === 'favourite' || view === 'alerts' ? view : 'location',
+        favourite: favourite || null,
+      }
+    },
+    setWidgetView(view) {
+      return save('widgetView', view)
+    },
+    setWidgetFavourite(code) {
+      return save('widgetFavourite', code)
     },
     unpin() {
       isPinned = false           // "Auto" → re-lock to GPS, "location on" icon
