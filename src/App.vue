@@ -1,5 +1,5 @@
 <template>
-  <div class="app" :class="{ live: liveView, searching: searchOpen }">
+  <div class="app" :class="{ live: liveView, searching: searchOpen, cards: stationView === 'cards' }">
     <SearchBar
       v-if="!liveView"
       :stations="stations"
@@ -11,6 +11,10 @@
       <div ref="mapEl" class="map"></div>
 
       <div v-if="liveView" class="update-counter">Updating in {{ countdown }}s</div>
+
+      <button class="settings-btn" aria-label="Settings" @click="showSettings = true">
+        <span class="settings-ic" v-html="settingsRaw"></span>
+      </button>
 
       <button class="info-btn" @click="showInfo = true">
         <span class="info-ic" v-html="icQueryRaw"></span>
@@ -34,14 +38,23 @@
       :dist-km="currentDistKm"
       :has-gps="userLat !== null"
       :trains="trains"
+      :layout="stationView"
     />
 
     <InfoModal v-if="showInfo" @close="showInfo = false" />
+    <SettingsPane
+      v-if="showSettings"
+      :stations="stations"
+      :controls="controls"
+      :station-view="stationView"
+      @station-view="setStationView"
+      @close="showSettings = false"
+    />
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, markRaw } from 'vue'
 import * as L from 'leaflet'
 import { initBridge } from './bridge'
 import type { BridgeControls } from './bridge'
@@ -52,6 +65,8 @@ import { APP_VERSION } from './version'
 import StationPanel from './components/StationPanel.vue'
 import SearchBar from './components/SearchBar.vue'
 import InfoModal from './components/InfoModal.vue'
+import SettingsPane from './components/SettingsPane.vue'
+import settingsRaw from './assets/Settings.svg?raw'
 import icQueryRaw from './assets/query icon.svg?raw'
 import liveIconRaw from './assets/LiveIcon.svg?raw'
 import locOffRaw from './assets/location-state_off.svg?raw'
@@ -208,13 +223,18 @@ const _p = new WeakMap<object, Private>()
 
 export default defineComponent({
   name: 'App',
-  components: { StationPanel, SearchBar, InfoModal },
+  components: { StationPanel, SearchBar, InfoModal, SettingsPane },
 
   data() {
     return {
       version: APP_VERSION,
       icQueryRaw,
       liveIconRaw,
+      settingsRaw,
+      // Raw so Vue doesn't wrap the bridge's controls in a reactive proxy.
+      controls: null as BridgeControls | null,
+      showSettings: false,
+      stationView: 'list' as 'list' | 'cards',
       stations: [] as Station[],
       trains: [] as Train[],
       currentStation: null as Station | null,
@@ -278,6 +298,13 @@ export default defineComponent({
   },
 
   methods: {
+    setStationView(view: 'list' | 'cards') {
+      this.stationView = view
+      void this.controls?.setSetting('stationView', view)
+      // The map grows or shrinks with the panel, so Leaflet has to remeasure.
+      this.$nextTick(() => _p.get(this)?.map?.invalidateSize())
+    },
+
     onSelectStation(station: Station) {
       this.pinStation(station.code)
     },
@@ -403,12 +430,16 @@ export default defineComponent({
         import('@maplibre/maplibre-gl-leaflet'),
         import('maplibre-gl/dist/maplibre-gl.css'),
       ]).then(([{ maplibreGL }]) => {
-        maplibreGL({
-          style: 'https://tiles.openfreemap.org/styles/positron',
+        // The basemap follows the app's theme, and switches live if it changes.
+        const dark = matchMedia('(prefers-color-scheme: dark)')
+        const styleUrl = () => `https://tiles.openfreemap.org/styles/${dark.matches ? 'dark' : 'positron'}`
+        const layer = maplibreGL({
+          style: styleUrl(),
           // The data licence requires the credit. Plain text replaces the style's
           // own, whose links would navigate the host WebView away from the app.
           attributionControl: { customAttribution: '© OpenMapTiles © OpenStreetMap' },
         }).addTo(map)
+        dark.addEventListener('change', () => layer.getMaplibreMap().setStyle(styleUrl()))
       }).catch(err => console.warn('basemap failed to load:', err))
       map.attributionControl.setPrefix(false).setPosition('bottomleft')
       // Route lines sit below the station dots (default overlay pane).
@@ -634,6 +665,11 @@ export default defineComponent({
       getCurrentStationCode() { return self.currentStation?.code ?? null },
     })
     _p.get(this)!.bridgeControls = controls
+    this.controls = markRaw(controls)
+    if ((await controls.getSetting('stationView')) === 'cards') {
+      this.stationView = 'cards'
+      this.$nextTick(() => _p.get(this)?.map?.invalidateSize())
+    }
     controls.startLocation()
 
     // Load the line geometry and draw the route ribbons (always visible).
@@ -692,6 +728,14 @@ body,
 .app.live .panel {
   display: none;
 }
+/* Cards need only one row of height, so the map takes the rest. */
+.app.cards:not(.live) .map-wrap {
+  height: auto;
+  flex: 1;
+}
+.app.cards .panel {
+  flex: none;
+}
 /* Searching takes over everything below the field, rather than dropping a list
    over the map. Hiding the map outright means Leaflet loses its container size
    while it is away, so the searchOpen watcher calls invalidateSize on the way
@@ -713,11 +757,11 @@ body,
 }
 /* The basemap credit: required, but kept quiet. It sits in the corner, inside the
    --sp-3 gutter beneath the info button, so it must stay exactly that tall. */
-.leaflet-control-attribution.leaflet-control {
+.leaflet-container .leaflet-control-attribution.leaflet-control {
   margin: 0;
   padding: 0 6px;
   border-top-right-radius: 4px;
-  background: rgba(238, 238, 238, 0.7);
+  background: var(--c-attrib-bg);
   color: var(--c-text-fainter);
   font-size: 9px;
   line-height: var(--sp-3);
@@ -730,8 +774,8 @@ body,
   z-index: 500;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
+  gap: calc(8px * var(--scale));
+  height: calc(34px * var(--scale));
   padding: 0 var(--sp-3) 0 var(--sp-2);
   border: 1px solid var(--c-border-soft);
   border-radius: var(--r-control);
@@ -740,23 +784,48 @@ body,
   font-size: var(--fs-xs);
   cursor: pointer;
 }
+.settings-btn {
+  position: absolute;
+  left: var(--sp-3);
+  bottom: calc(var(--sp-3) + calc(34px * var(--scale)) + var(--sp-2));
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(34px * var(--scale));
+  height: calc(34px * var(--scale));
+  border: 1px solid var(--c-border-soft);
+  border-radius: var(--r-control);
+  background: var(--c-surface);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.settings-ic {
+  display: flex;
+
+  & svg {
+    width: calc(22px * var(--scale));
+    height: calc(22px * var(--scale));
+    display: block;
+  }
+}
 .info-ic {
   display: flex;
   color: var(--c-text);
 
   & svg {
-    width: 15px;
-    height: 15px;
+    width: calc(15px * var(--scale));
+    height: calc(15px * var(--scale));
     display: block;
   }
 }
 
 .update-counter {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: calc(14px * var(--scale));
+  right: calc(14px * var(--scale));
   z-index: 500;
-  padding: 6px var(--sp-3);
+  padding: calc(6px * var(--scale)) var(--sp-3);
   border: 1px solid var(--c-border-soft);
   border-radius: var(--r-control);
   background: var(--c-surface);
@@ -767,13 +836,13 @@ body,
 
 .live-btn {
   position: absolute;
-  right: 70px;
+  right: calc(70px * var(--scale));
   bottom: var(--sp-3);
   z-index: 500;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 48px;
+  gap: calc(8px * var(--scale));
+  height: calc(48px * var(--scale));
   padding: 0 var(--sp-5);
   border: 1px solid var(--c-border-soft);
   border-radius: var(--r-control);
@@ -784,9 +853,9 @@ body,
   cursor: pointer;
 
   &.active {
-    background: var(--c-live);
-    border-color: var(--c-live);
-    color: var(--c-surface);
+    background: var(--c-live-fill);
+    border-color: var(--c-live-fill);
+    color: var(--c-on-live);
   }
 }
 .live-dot {
@@ -795,13 +864,13 @@ body,
   color: var(--c-live);
 
   & svg {
-    width: 18px;
-    height: 18px;
+    width: calc(18px * var(--scale));
+    height: calc(18px * var(--scale));
     display: block;
   }
 }
 .live-btn.active .live-dot {
-  color: var(--c-surface);
+  color: var(--c-on-live);
 }
 .train-arrow {
   width: 26px;
@@ -833,7 +902,7 @@ body,
   color: var(--c-text-soft);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
-  padding: 4px 8px;
+  padding: calc(4px * var(--scale)) calc(8px * var(--scale));
 
   /* The callout arrow is a bordered pseudo-element, coloured independently of
      the bubble, so it stays light unless it is set too. */
@@ -852,7 +921,7 @@ body,
     border-radius: var(--r-sm);
   }
   & .leaflet-popup-content {
-    margin: 10px 14px;
+    margin: calc(10px * var(--scale)) calc(14px * var(--scale));
   }
   & .leaflet-popup-tip {
     background: var(--c-surface-raised);
@@ -866,20 +935,20 @@ body,
   & .tp-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 15px;
+    gap: calc(8px * var(--scale));
+    font-size: calc(15px * var(--scale));
     font-weight: 700;
     color: var(--c-text);
   }
   & .tp-icon {
-    width: 26px;
-    height: 26px;
+    width: calc(26px * var(--scale));
+    height: calc(26px * var(--scale));
     display: block;
     flex-shrink: 0;
   }
   & .tp-meta {
-    margin-top: 4px;
-    font-size: 12px;
+    margin-top: calc(4px * var(--scale));
+    font-size: calc(12px * var(--scale));
     color: var(--c-text-faint);
   }
 }
@@ -889,8 +958,8 @@ body,
   right: var(--sp-3);
   bottom: var(--sp-3);
   z-index: 500;
-  width: 48px;
-  height: 48px;
+  width: calc(48px * var(--scale));
+  height: calc(48px * var(--scale));
   border: 1px solid var(--c-border-soft);
   border-radius: var(--r-control);
   background: var(--c-surface);
@@ -905,8 +974,8 @@ body,
   justify-content: center;
 
   & svg {
-    width: 28px;
-    height: 28px;
+    width: calc(28px * var(--scale));
+    height: calc(28px * var(--scale));
     display: block;
   }
 }

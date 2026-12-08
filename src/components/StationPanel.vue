@@ -4,18 +4,18 @@
       <header class="panel-head">
         <div class="kicker">{{ isPinned ? 'Selected Station' : 'Current Station' }}</div>
         <div class="name-row">
-          <img v-if="isPinned" :src="pinMono" class="sel-pin" alt="" />
+          <span v-if="isPinned" class="sel-pin" v-html="pinMono"></span>
           <h1 class="name">{{ station.name }}</h1>
         </div>
-        <div v-if="showDistance" class="dist">{{ distanceMi }} mi away</div>
+        <div v-if="showDistance" class="dist">{{ distance }} away</div>
       </header>
       <div class="list-scroll">
-        <TrainList :trains="trains" />
+        <TrainList :trains="trains" :layout="layout" />
       </div>
     </template>
 
     <div v-else class="empty">
-      <img :src="locOff" alt="" class="empty-icon" />
+      <span class="empty-icon" v-html="locOff"></span>
       <p class="empty-primary">Waiting for Location lock</p>
       <p class="empty-or">or</p>
       <p class="empty-secondary">Tap a Station on the map<br />to view Boarding Times</p>
@@ -28,8 +28,10 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import type { Station, Train } from '../wmata'
 import TrainList from './TrainList.vue'
-import locOff from '../assets/location-state_off.svg'
-import pinMono from '../assets/Pindrop_mono.svg'
+import { formatDistance, distanceNegligible } from '../prefs'
+// Inline rather than <img>, so currentColor picks up the theme's ink.
+import locOff from '../assets/location-state_off.svg?raw'
+import pinMono from '../assets/Pindrop_mono.svg?raw'
 
 export default defineComponent({
   name: 'StationPanel',
@@ -40,17 +42,19 @@ export default defineComponent({
     distKm: { type: Number, default: 0 },
     hasGps: { type: Boolean, default: false },
     trains: { type: Array as PropType<Train[]>, default: () => [] },
+    layout: { type: String as PropType<'list' | 'cards'>, default: 'list' },
   },
   data() {
     return { locOff, pinMono }
   },
   computed: {
-    distanceMi(): string {
-      return (this.distKm * 0.621371).toFixed(1)
+    // "0.3 mi" or "0.5 km", following the units setting.
+    distance(): string {
+      return formatDistance(this.distKm).replace(/(mi|km)$/, ' $1')
     },
     // Only meaningful with a GPS fix and when the user isn't standing at it.
     showDistance(): boolean {
-      return this.hasGps && this.distKm * 0.621371 >= 0.05
+      return this.hasGps && !distanceNegligible(this.distKm)
     },
   },
 })
@@ -63,12 +67,12 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--c-bg);
+  background: var(--c-sheet);
   position: relative;
   z-index: 1;
 }
 .panel-head {
-  --pin-size: 22px;
+  --pin-size: calc(22px * var(--scale));
   flex-shrink: 0;
   text-align: center;
   padding: var(--sp-3) var(--sp-4) var(--sp-2);
@@ -82,25 +86,33 @@ export default defineComponent({
 .kicker {
   font-size: var(--fs-sm);
   color: var(--c-text-fainter);
-  margin-bottom: 4px;
+  margin-bottom: calc(4px * var(--scale));
 }
 .name-row {
   position: relative;
   &:has(.sel-pin) {
-    padding: 0 calc(var(--pin-size) + 20px);
+    padding: 0 calc(var(--pin-size) + calc(20px * var(--scale)));
   }
 }
 .sel-pin {
+  display: flex;
+  color: var(--c-text);
   position: absolute;
-  left: 4px;
+  left: calc(4px * var(--scale));
   top: 50%;
   transform: translateY(-50%);
   width: var(--pin-size);
   height: auto;
+
+  & :deep(svg) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
 }
 .name {
   font-size: var(--fs-3xl);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold);
   letter-spacing: -0.01em;
   color: var(--c-text);
   text-wrap: balance;
@@ -118,14 +130,22 @@ export default defineComponent({
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 24px;
-  gap: 8px;
+  padding: calc(24px * var(--scale));
+  gap: calc(8px * var(--scale));
 }
 .empty-icon {
-  width: 34px;
-  height: 34px;
+  display: block;
+  color: var(--c-text);
+  width: calc(34px * var(--scale));
+  height: calc(34px * var(--scale));
   opacity: 0.85;
-  margin-bottom: 8px;
+  margin-bottom: calc(8px * var(--scale));
+
+  & :deep(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
 }
 .empty-primary {
   font-size: var(--fs-2xl);
