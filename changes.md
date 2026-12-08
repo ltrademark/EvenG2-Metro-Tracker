@@ -4,6 +4,28 @@ A running log of every change, newest version first. MetroTracker is a real-time
 DC Metro (WMATA) tracker for the Even Realities G2 smart glasses, with a companion
 phone web-app map.
 
+## v0.7.5
+
+### Settings
+- **A new Settings page,** from the button above the version number on the map.
+- **Station view:** arrivals as a list, or as cards side by side that leave more room for the map.
+- **Glass UI:** turn the look-up gesture for Live View on or off, choose how far you look up and how long it stays ready, follow your journey or always list the nearest stations, show or hide distance, switch to a 24-hour clock, and choose imperial or metric units.
+- **Debug settings:** create a report of what the app has been doing and copy it into a bug report. It names nearby stations but never includes your exact location.
+
+### Dashboard widget
+- **Choose what it shows:** your last station, a favourite station you pick with a search, or Metro service alerts.
+- **Location mode is labelled "Last Station"** so it's clear the widget shows where the app last saw you. It updates whenever you open MetroTracker.
+- **Alerts** appear as a list with a count in the title, and say so when there are none.
+- **A "Last updated" time** on every view, since the Dashboard refreshes about once a minute.
+
+### Phone app
+- **Dark mode,** following your device's setting, with colours matched to the Even Realities app.
+- **A larger, softer look** that matches the Even Realities app: bigger text and controls, lighter type weights, and a roomier search bar.
+
+### Glasses UI
+- **Fixed tapping a station opening the one above it.** This could happen when your GPS position changed just before the tap, which was most likely far from a station.
+- **The clock stays put** in the bottom-right corner when the distance beside it changes or is hidden.
+
 ## v0.7.4
 
 ### Dashboard widget

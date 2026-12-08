@@ -12,8 +12,9 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry = {
   version: APP_VERSION,
   changes: [
-    'Add MetroTracker to your glasses Dashboard to see the next trains at a glance',
-    'The widget follows your nearest station, or the one you pin, and its icon shows which',
-    'Expand the widget to see car counts too',
+    'New Settings: choose a list or cards for arrivals, tune the look-up gesture, and pick units and clock format',
+    'The Dashboard widget can show your last station, a favourite station, or Metro service alerts',
+    'Dark mode that follows your device, and a refreshed look that matches the Even Realities app',
+    'Fixed tapping a station on the glasses sometimes opening the one above it',
   ],
 }
