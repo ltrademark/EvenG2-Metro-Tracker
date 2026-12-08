@@ -67,7 +67,7 @@ export default defineComponent({
 }
 .card {
   width: 100%;
-  max-width: 380px;
+  max-width: calc(380px * var(--scale));
   max-height: 80vh;
   display: flex;
   flex-direction: column;
@@ -78,31 +78,31 @@ export default defineComponent({
 .card-head {
   position: relative;
   text-align: center;
-  padding: 20px;
+  padding: calc(20px * var(--scale));
   border-bottom: 1px solid var(--c-border-subtle);
 }
 .close {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  top: calc(14px * var(--scale));
+  right: calc(16px * var(--scale));
   background: transparent;
   border: none;
   color: var(--c-text-faint);
-  font-size: 18px;
+  font-size: calc(18px * var(--scale));
   cursor: pointer;
   line-height: 1;
 }
 .app-icon {
   display: block;
-  width: 56px;
+  width: calc(56px * var(--scale));
   margin: 0 auto var(--sp-3);
   color: var(--c-text);
 
   /* :deep, because v-html markup gets no scope attribute for a plain selector
-     to match. Without it the icon renders at its intrinsic 250px. */
+     to match. Without it the icon renders at its intrinsic calc(250px * var(--scale)). */
   & :deep(svg) {
-    width: 56px;
-    height: 56px;
+    width: calc(56px * var(--scale));
+    height: calc(56px * var(--scale));
     display: block;
   }
 }
@@ -118,7 +118,7 @@ export default defineComponent({
   text-wrap: balance;
 }
 .body {
-  padding: 20px;
+  padding: calc(20px * var(--scale));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -135,7 +135,7 @@ export default defineComponent({
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: calc(8px * var(--scale));
 }
 .changes li {
   position: relative;
@@ -147,7 +147,7 @@ export default defineComponent({
   &::before {
     content: '•';
     position: absolute;
-    left: 4px;
+    left: calc(4px * var(--scale));
     color: var(--c-text-faintest);
   }
 }
@@ -155,18 +155,18 @@ export default defineComponent({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: calc(12px * var(--scale));
+  padding: calc(14px * var(--scale)) calc(16px * var(--scale));
   border-top: 1px solid var(--c-border-subtle);
 }
 .attrib {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--scale));
   background: transparent;
   border: none;
   color: var(--c-text-dim);
-  font-size: 13px;
+  font-size: calc(13px * var(--scale));
   cursor: pointer;
   text-align: left;
   & span {
@@ -179,8 +179,8 @@ export default defineComponent({
   color: var(--c-text-dim);
 
   & :deep(svg) {
-    width: 20px;
-    height: 20px;
+    width: calc(20px * var(--scale));
+    height: calc(20px * var(--scale));
     display: block;
   }
 }
@@ -191,9 +191,9 @@ export default defineComponent({
   background: transparent;
   border: 1px solid var(--c-border);
   color: var(--c-text-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--scale));
   font-weight: 600;
-  padding: 8px;
+  padding: calc(8px * var(--scale));
   border-radius: var(--r-xs);
   cursor: pointer;
   flex-shrink: 0;

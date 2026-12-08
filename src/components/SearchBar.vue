@@ -112,7 +112,7 @@ export default defineComponent({
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  height: 32px;
+  height: calc(43px * var(--scale));
   flex-shrink: 0;
   padding: 0 var(--sp-3);
   border-radius: var(--r-control);
@@ -126,8 +126,8 @@ export default defineComponent({
   /* :deep, because v-html markup carries no scope attribute for a plain selector
      to match, so a bare `svg` rule here would silently do nothing. */
   & :deep(svg) {
-    width: 16px;
-    height: 16px;
+    width: calc(22px * var(--scale));
+    height: calc(22px * var(--scale));
     display: block;
   }
 }
@@ -138,7 +138,7 @@ export default defineComponent({
   border: none;
   outline: none;
   color: inherit;
-  font-size: var(--fs-lg);
+  font-size: calc(20px * var(--scale));
 
   &::placeholder {
     color: inherit;
@@ -172,7 +172,7 @@ export default defineComponent({
 .result-name {
   flex: 1;
   font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   color: var(--c-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -180,7 +180,7 @@ export default defineComponent({
 }
 .result-lines {
   display: flex;
-  gap: 6px;
+  gap: calc(6px * var(--scale));
   flex-shrink: 0;
 }
 </style>

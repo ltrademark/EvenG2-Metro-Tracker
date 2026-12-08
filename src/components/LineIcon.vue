@@ -24,8 +24,8 @@ export default defineComponent({
 
 <style scoped>
 .line-icon {
-  width: 22px;
-  height: 22px;
+  width: calc(22px * var(--scale));
+  height: calc(22px * var(--scale));
   flex-shrink: 0;
   display: block;
 }
