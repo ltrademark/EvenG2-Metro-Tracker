@@ -1,23 +1,28 @@
 {
   "layout": "layout.json",
   "config": {
-    "station": {
+    "view": {
       "type": "string",
       "source": {
-        "localStorage": "lastStation"
-      },
-      "required": true,
-      "pattern": "^[A-N][0-9]{2}$"
-    },
-    "mode": {
-      "type": "string",
-      "source": {
-        "localStorage": "stationMode"
+        "localStorage": "widgetView"
       },
       "enum": [
-        "gps",
-        "pinned"
+        "location",
+        "favourite",
+        "alerts"
       ]
+    },
+    "lastSeen": {
+      "type": "string",
+      "source": {
+        "localStorage": "lastSeenStation"
+      }
+    },
+    "favourite": {
+      "type": "string",
+      "source": {
+        "localStorage": "widgetFavourite"
+      }
     }
   },
   "interval": {
@@ -30,47 +35,66 @@
       "method": "GET",
       "url": "https://metrotracker-widget.vercel.app/api/widget",
       "query": {
-        "station": {
-          "from": "config.station"
+        "view": {
+          "from": "config.view"
         },
-        "mode": {
-          "from": "config.mode"
+        "lastSeen": {
+          "from": "config.lastSeen"
+        },
+        "favourite": {
+          "from": "config.favourite"
         }
       }
     },
     "responseMap": {
       "title": "$.title",
+      "expandedTitle": "$.expandedTitle",
       "icon": "$.icon",
+      "logo": "$.logo",
       "lane": "$.lane",
       "car": "$.car",
       "cardDest": "$.cardDest",
       "expandedDest": "$.expandedDest",
       "min": "$.min",
-      "logo": "$.logo"
+      "cardBody": "$.cardBody",
+      "expandedBody": "$.expandedBody",
+      "cardUpdated": "$.cardUpdated",
+      "expandedUpdated": "$.expandedUpdated"
     }
   },
   "defaultData": {
     "config": {
-      "station": "A01",
-      "mode": "gps"
+      "view": "location",
+      "lastSeen": "A01"
     },
     "response": {
-      "title": "Metro Center",
+      "title": "Last Station: Metro Center",
+      "expandedTitle": "Last Station: Metro Center",
       "icon": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAAJRJREFUeAHVVUEOwCAIA7P/f9nFJbswKmWOLPaoYLEFVRHpUogmxTiYoN79S6qqLBHcB6ODov1rT4AHI5mpMIpt2QQPIxbJWG7yQyJUva0Qxdh1uotsIitjuUT7E1AeeG3ItrE7aNk5mOX848FsMj2kn4oMSSTnVKKIhPEq9ACRfDrJliTTZfA/8MB8MEsEb7D/W3QCG39UMOuHv9MAAAAASUVORK5CYII=",
+      "logo": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAAGxJREFUeAHtldEKABAMRUf+/5fxQEm0e60V5Tyydu4SRF4nzAu5IgZCZSuwNl9JklagSbXaKEQaZg8WWIEEq6RIelgwN0SbU4JTElPMJO+oE+QGuk4LrMCCMS1z490ncH+L7jmDL3DD/ct8nwLkJjAtkumItwAAAABJRU5ErkJggg==",
       "lane": "LANE",
       "car": "CAR",
       "cardDest": "DESTINATION\nLoading trains...",
       "expandedDest": "DESTINATION\nLoading trains...",
       "min": "MIN",
-      "logo": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAAGxJREFUeAHtldEKABAMRUf+/5fxQEm0e60V5Tyydu4SRF4nzAu5IgZCZSuwNl9JklagSbXaKEQaZg8WWIEEq6RIelgwN0SbU4JTElPMJO+oE+QGuk4LrMCCMS1z490ncH+L7jmDL3DD/ct8nwLkJjAtkumItwAAAABJRU5ErkJggg=="
+      "cardBody": "",
+      "expandedBody": "",
+      "cardUpdated": "",
+      "expandedUpdated": ""
     }
   },
   "bindings": {
     "title": {
       "from": "data.title"
     },
+    "expandedTitle": {
+      "from": "data.expandedTitle"
+    },
     "icon": {
       "from": "data.icon"
+    },
+    "logo": {
+      "from": "data.logo"
     },
     "lane": {
       "from": "data.lane"
@@ -87,8 +111,17 @@
     "min": {
       "from": "data.min"
     },
-    "logo": {
-      "from": "data.logo"
+    "cardBody": {
+      "from": "data.cardBody"
+    },
+    "expandedBody": {
+      "from": "data.expandedBody"
+    },
+    "cardUpdated": {
+      "from": "data.cardUpdated"
+    },
+    "expandedUpdated": {
+      "from": "data.expandedUpdated"
     }
   }
 }

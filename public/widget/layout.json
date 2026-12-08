@@ -1,6 +1,6 @@
 {
   "card": {
-    "containerTotalNum": 6,
+    "containerTotalNum": 8,
     "textObject": [
       {
         "containerID": 1,
@@ -17,7 +17,7 @@
         "xPosition": 16,
         "yPosition": 52,
         "width": 57,
-        "height": 224,
+        "height": 196,
         "content": ""
       },
       {
@@ -26,7 +26,7 @@
         "xPosition": 73,
         "yPosition": 52,
         "width": 214,
-        "height": 224,
+        "height": 196,
         "content": ""
       },
       {
@@ -35,13 +35,31 @@
         "xPosition": 287,
         "yPosition": 52,
         "width": 49,
-        "height": 224,
+        "height": 196,
+        "content": ""
+      },
+      {
+        "containerID": 5,
+        "containerName": "cardBody",
+        "xPosition": 16,
+        "yPosition": 52,
+        "width": 320,
+        "height": 196,
+        "content": ""
+      },
+      {
+        "containerID": 6,
+        "containerName": "cardUpdated",
+        "xPosition": 16,
+        "yPosition": 252,
+        "width": 332,
+        "height": 28,
         "content": ""
       }
     ],
     "imageObject": [
       {
-        "containerID": 5,
+        "containerID": 7,
         "containerName": "icon",
         "xPosition": 16,
         "yPosition": 18,
@@ -49,7 +67,7 @@
         "height": 24
       },
       {
-        "containerID": 6,
+        "containerID": 8,
         "containerName": "logo",
         "xPosition": 323,
         "yPosition": 5,
@@ -59,11 +77,11 @@
     ]
   },
   "expanded": {
-    "containerTotalNum": 7,
+    "containerTotalNum": 9,
     "textObject": [
       {
         "containerID": 1,
-        "containerName": "title",
+        "containerName": "expandedTitle",
         "xPosition": 56,
         "yPosition": 16,
         "width": 483,
@@ -76,7 +94,7 @@
         "xPosition": 24,
         "yPosition": 52,
         "width": 57,
-        "height": 224,
+        "height": 196,
         "content": ""
       },
       {
@@ -85,7 +103,7 @@
         "xPosition": 81,
         "yPosition": 52,
         "width": 48,
-        "height": 224,
+        "height": 196,
         "content": ""
       },
       {
@@ -94,7 +112,7 @@
         "xPosition": 129,
         "yPosition": 52,
         "width": 374,
-        "height": 224,
+        "height": 196,
         "content": ""
       },
       {
@@ -103,13 +121,31 @@
         "xPosition": 503,
         "yPosition": 52,
         "width": 49,
-        "height": 224,
+        "height": 196,
+        "content": ""
+      },
+      {
+        "containerID": 6,
+        "containerName": "expandedBody",
+        "xPosition": 24,
+        "yPosition": 52,
+        "width": 528,
+        "height": 196,
+        "content": ""
+      },
+      {
+        "containerID": 7,
+        "containerName": "expandedUpdated",
+        "xPosition": 24,
+        "yPosition": 252,
+        "width": 544,
+        "height": 28,
         "content": ""
       }
     ],
     "imageObject": [
       {
-        "containerID": 6,
+        "containerID": 8,
         "containerName": "icon",
         "xPosition": 24,
         "yPosition": 18,
@@ -117,7 +153,7 @@
         "height": 24
       },
       {
-        "containerID": 7,
+        "containerID": 9,
         "containerName": "logo",
         "xPosition": 547,
         "yPosition": 5,
