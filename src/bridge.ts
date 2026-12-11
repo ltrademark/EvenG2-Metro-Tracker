@@ -207,7 +207,13 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
   // render was mistaken for a completed one and the list silently stayed stale.
   const stationsSig = () => `${currentStation?.code ?? ''}|${nearby.map(s => s.code).join(',')}`
 
-  async function doRefresh(goToTimetable = false, stationOverride?: Station) {
+  // Called fire-and-forget from timers, events and settings, so a failure here
+  // is logged rather than left as an unhandled rejection.
+  function doRefresh(goToTimetable = false, stationOverride?: Station): Promise<void> {
+    return refreshNow(goToTimetable, stationOverride).catch(err => console.error('Refresh failed:', err))
+  }
+
+  async function refreshNow(goToTimetable = false, stationOverride?: Station) {
     if (!currentStation) return
     // The calibration run owns the display while it is up. A GPS fix or a restored
     // station arriving mid-pose would otherwise repaint the station list over the
@@ -277,10 +283,21 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
   }
 
   function save(key: string, value: string): Promise<boolean> {
-    return bridge.setLocalStorage(key, value).then(ok => {
-      if (!ok) console.warn(`could not save ${key}`)
-      return ok
-    })
+    return bridge
+      .setLocalStorage(key, value)
+      .catch(err => {
+        console.warn(`could not save ${key}:`, err)
+        return false
+      })
+      .then(ok => {
+        if (!ok) console.warn(`could not save ${key}`)
+        return ok
+      })
+  }
+
+  // The OS exit dialog, for a double press on a top-level page.
+  function askToExit() {
+    bridge.shutDownPageContainer(1).catch(err => console.error('shutDownPageContainer failed:', err))
   }
 
   function startTimer() {
@@ -718,6 +735,10 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
           viewIntent = 'stations'
           adapter.onSplashTap()
           if (currentStation) void doRefresh()
+        } else if (isDoublePress) {
+          // The splash is the root page until a station is known, so it takes
+          // the same exit gesture as the station list.
+          askToExit()
         }
         break
 
@@ -732,7 +753,7 @@ export async function initBridge(adapter: AppBridgeAdapter): Promise<BridgeContr
           // Top-level back gesture exits the plugin. Mode 1 pops the OS exit
           // layer; on confirm the SYSTEM_EXIT handler above runs cleanup and
           // the page container is shut down before termination.
-          void bridge.shutDownPageContainer(1)
+          askToExit()
         }
         break
 

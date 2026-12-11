@@ -16,5 +16,6 @@ export const CHANGELOG: ChangelogEntry = {
     'The Dashboard widget can show your last station, a favourite station, or Metro service alerts',
     'Dark mode that follows your device, and a refreshed look that matches the Even Realities app',
     'Fixed tapping a station on the glasses sometimes opening the one above it',
+    'Double-tap on the start screen now opens the exit dialog',
   ],
 }

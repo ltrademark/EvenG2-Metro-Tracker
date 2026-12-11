@@ -658,15 +658,19 @@ export class GlassesDisplay {
   //   ID 2 — version (e.g. "v0.7.4") top-left (left-anchored so it never overflows)
   //   ID 3 — "METRO TRACKER"       below logo
   //   ID 4 — "Waiting for location…"  CTA (splash auto-dismisses on GPS lock)
+  //   ID 5 — "or pick a station on your phone", so a missing location is never a dead end
 
   private _splashText(): TextContainerProperty[] {
     const cta = 'Waiting for location...'
+    const hint = 'or pick a station on your phone'
     const ctaW = getTextWidth(cta)
+    const hintW = getTextWidth(hint)
     const titleW = getTextWidth('METRO TRACKER')
     return [
       txt(2, 'ver',   8, 6, 120, LH, `v${APP_VERSION}`),
       txt(3, 'title', Math.round((W - titleW) / 2), 172, titleW + 4, LH, 'METRO TRACKER'),
-      txt(4, 'cta',   Math.round((W - ctaW) / 2),   218, ctaW + 4,   LH, cta, true),
+      txt(4, 'cta',   Math.round((W - ctaW) / 2),   212, ctaW + 4,   LH, cta, true),
+      txt(5, 'hint',  Math.round((W - hintW) / 2),  242, hintW + 4,  LH, hint),
     ]
   }
 
@@ -675,7 +679,7 @@ export class GlassesDisplay {
 
     // createStartUpPageContainer is required before any hardware feature, but
     // hardware does NOT render images on the startup container. We still declare
-    // the logo container here (keeps IDs 1–4 stable) — it just stays blank…
+    // the logo container here (keeps IDs 1–5 stable) — it just stays blank…
     // Bounded like every other bridge call: without a timeout a stalled BLE
     // link here hangs initBridge forever and the app never finishes starting.
     // A rejection instead lets the caller's retry path take over.
@@ -683,7 +687,7 @@ export class GlassesDisplay {
     try {
       result = await withTimeout(
         this._bridge.createStartUpPageContainer({
-          containerTotalNum: 4,
+          containerTotalNum: 5,
           imageObject: [img(1, 'logo', logoX, 16, LOGO_W, LOGO_H)],
           textObject: this._splashText(),
         }),
@@ -707,7 +711,7 @@ export class GlassesDisplay {
     try {
       await withTimeout(
         this._bridge.rebuildPageContainer({
-          containerTotalNum: 4,
+          containerTotalNum: 5,
           imageObject: [img(1, 'logo', logoX, 16, LOGO_W, LOGO_H)],
           textObject: this._splashText(),
         }),

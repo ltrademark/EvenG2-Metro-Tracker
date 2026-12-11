@@ -1,13 +1,14 @@
 {
   "name": "metrotracker",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
     "simulate": "evenhub-simulator http://localhost:5173 --automation-port 9898",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "presubmit": "node scripts/presubmit.mjs"
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "0.0.16",

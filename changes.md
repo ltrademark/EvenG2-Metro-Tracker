@@ -4,6 +4,13 @@ A running log of every change, newest version first. MetroTracker is a real-time
 DC Metro (WMATA) tracker for the Even Realities G2 smart glasses, with a companion
 phone web-app map.
 
+## v0.7.6
+
+### Glasses UI
+- **Double-tap on the start screen now opens the exit dialog,** the same as on the station list. Before a station was found, there was no way to leave the app from the glasses.
+- **Fixed an error at launch on phones or simulators without location access.** The app now carries on and waits for you to pick a station.
+- **The start screen says what to do without location:** "or pick a station on your phone" sits under "Waiting for location...".
+
 ## v0.7.5
 
 ### Settings

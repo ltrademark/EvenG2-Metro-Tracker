@@ -125,10 +125,14 @@ export class LocationManager {
     this._running = true
     // Register listener before starting updates so no position is missed
     this._unsubscribe = this._bridge.onAppLocationChanged(loc => this._handle(loc))
-    void this._bridge.startAppLocationUpdates({
-      accuracy: AppLocationAccuracy.Medium,
-      distanceFilter: 50,  // update every 50m of movement
-    })
+    // Rejects where the host has no phone location, such as the simulator, or
+    // when permission is refused. The app then works from a picked station.
+    this._bridge
+      .startAppLocationUpdates({
+        accuracy: AppLocationAccuracy.Medium,
+        distanceFilter: 50,  // update every 50m of movement
+      })
+      .catch(err => console.warn('Location updates unavailable:', err))
     // Losing the fix (tunnel, phone stowed) produces silence, not a zero-speed
     // update — so age the state out on a timer rather than waiting for one.
     this._staleTimer = setInterval(() => {
@@ -147,7 +151,7 @@ export class LocationManager {
       clearInterval(this._staleTimer)
       this._staleTimer = null
     }
-    void this._bridge.stopAppLocationUpdates()
+    this._bridge.stopAppLocationUpdates().catch(err => console.warn('Could not stop location updates:', err))
   }
 
   private _setMotion(next: MotionState, why: 'speed' | 'stale' = 'speed') {

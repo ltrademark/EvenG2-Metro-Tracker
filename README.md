@@ -163,3 +163,14 @@ Point `data.endpoint` and `data.request.url` in `public/widget/manifest.json` at
 | `yarn simulate` | Launch the Even Hub simulator pointed at the dev server |
 | `yarn build` | Production build to `dist/` |
 | `yarn preview` | Preview the production build locally |
+| `yarn presubmit` | Pre-submission sweep before uploading to Even Hub (`--quick` skips the 2 minute idle) |
+
+## Before submitting
+
+Run `yarn presubmit` before every Even Hub upload. It checks what review checks, as far as a script can:
+
+- `app.json` rules (name, edition, version, permission descriptions, every permission used in code), versions in sync, and a changelog entry
+- Typecheck, production build (with the `eval()` guard), `evenhub pack`, and every URL in the bundle against the network whitelist
+- A clean launch of the production build in the **latest** simulator: no errors or unhandled rejections, never a black screen, still fine after 2 minutes idle, and double-tap on the root page opening the exit dialog
+
+It ends with the manual checks that need glasses and a beta build (locked phone, ring-only use, exit closing the WebView). Review's own list is at [App submission](https://hub.evenrealities.com/docs/ship/app-submission).

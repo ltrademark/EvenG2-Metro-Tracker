@@ -167,40 +167,52 @@
   resolved "https://registry.yarnpkg.com/@evenrealities/evenhub-cli/-/evenhub-cli-0.3.1.tgz#a3091eb24ddfc0f398178ff9d74257132838af4d"
   integrity sha512-ZnUGNQcwLbvmdcZbXD97QO1X5Oc5BjmwdtEf6xW3alny0mF0jwGWbw+uI7NRdlQXoaUALhWIyaGRZVWeMBm6Iw==
 
-"@evenrealities/evenhub-simulator@latest":
-  version "0.7.3"
-  resolved "https://registry.yarnpkg.com/@evenrealities/evenhub-simulator/-/evenhub-simulator-0.7.3.tgz#e1cc02f7fa96f182f5a924bc9d8a94911db78c69"
-  integrity sha512-ZZ/leB3ed5LFJ8eERgQBltJIpibwu2RtjIwtomwmXl0+0bDPCAm6KiSLAkqlzMeweEu6TVxT0fh8mK16+M0pWA==
+"@evenrealities/evenhub-simulator@0.9.5":
+  version "0.9.5"
+  resolved "https://registry.yarnpkg.com/@evenrealities/evenhub-simulator/-/evenhub-simulator-0.9.5.tgz#b4d80fb20c189c13d6fa42e74234f6f0081705e2"
+  integrity sha512-pGqNoog8BI9qatQQOwqgaz+jWHvktjIcrCIHkWNrwGpN8oCZIkz9oIFdtstpk6CG/QiO3NhFuaVpInBYb3KhfQ==
   optionalDependencies:
-    "@evenrealities/sim-darwin-arm64" "0.7.3"
-    "@evenrealities/sim-darwin-x64" "0.7.3"
-    "@evenrealities/sim-linux-x64" "0.7.3"
-    "@evenrealities/sim-win32-x64" "0.7.3"
+    "@evenrealities/sim-darwin-arm64" "0.9.5"
+    "@evenrealities/sim-darwin-x64" "0.9.5"
+    "@evenrealities/sim-linux-arm64" "0.9.5"
+    "@evenrealities/sim-linux-x64" "0.9.5"
+    "@evenrealities/sim-win32-arm64" "0.9.5"
+    "@evenrealities/sim-win32-x64" "0.9.5"
 
 "@evenrealities/pretext@^0.1.4":
   version "0.1.4"
   resolved "https://registry.yarnpkg.com/@evenrealities/pretext/-/pretext-0.1.4.tgz#ff724322ef7f31e39cf92bde3d768affff230a3a"
   integrity sha512-gSZk/uxIhZW3geOM5bP1IS0s1sg7cA7KLLpBDgH9T1+ZNHMIFTMcgQN1qw4+/Xi/rcxsDsWZ7UZndIS/s4fRcA==
 
-"@evenrealities/sim-darwin-arm64@0.7.3":
-  version "0.7.3"
-  resolved "https://registry.yarnpkg.com/@evenrealities/sim-darwin-arm64/-/sim-darwin-arm64-0.7.3.tgz#df0ddb9fb70d8f0ce835e5aeb63207bb9caf32a9"
-  integrity sha512-M3ANiH8gc+TqwFxpcj1ncVTWMODvFIv1rCsYOJyMR0JWyAe8rRjdaRZEGL9BG7Qw9qhW/qMwSV2NGVSwUgJNlQ==
+"@evenrealities/sim-darwin-arm64@0.9.5":
+  version "0.9.5"
+  resolved "https://registry.yarnpkg.com/@evenrealities/sim-darwin-arm64/-/sim-darwin-arm64-0.9.5.tgz#430cc56a394ba4fd5402b606f81b082ac5fb01e6"
+  integrity sha512-BDEFOrECb/jyocMuw5LbVew/KgBElgtLAQgNngcvOf6/Rx6GLadeLDj3LMKLbbhIYHLmM5cx1HX8AgSjon3kvg==
 
-"@evenrealities/sim-darwin-x64@0.7.3":
-  version "0.7.3"
-  resolved "https://registry.yarnpkg.com/@evenrealities/sim-darwin-x64/-/sim-darwin-x64-0.7.3.tgz#ffe1a0cad41da692bf727de43863f73384912640"
-  integrity sha512-tQySpiF28nnOhjmJs/Z/cia/MuybI1ddlzOATl8XPiay5v6dzl+1kZ7O4vTmmOExEtplpglVkR3vDlytqSZsLw==
+"@evenrealities/sim-darwin-x64@0.9.5":
+  version "0.9.5"
+  resolved "https://registry.yarnpkg.com/@evenrealities/sim-darwin-x64/-/sim-darwin-x64-0.9.5.tgz#07f56c871491c940be40ca270b16d5c29a77c0ac"
+  integrity sha512-fZ+FcZUZ0kQqY56vmUI9blPpNEQ1bGmdyrvAz/ibxpXd4dtD8ej4qjGKPl1ZI2+OSTy7b4oS512o/day+Cp+FA==
 
-"@evenrealities/sim-linux-x64@0.7.3":
-  version "0.7.3"
-  resolved "https://registry.yarnpkg.com/@evenrealities/sim-linux-x64/-/sim-linux-x64-0.7.3.tgz#4692c3b238e8713045daf17c25204dd929d1f870"
-  integrity sha512-I4WoDERYObuoIl7xodAVXAwQGVYKGP4LYJ5QkoBvX0Sb2z2mbB2Wn67ZmywnkH9KtDhGs0Q8Sn2nrSORVQJeSA==
+"@evenrealities/sim-linux-arm64@0.9.5":
+  version "0.9.5"
+  resolved "https://registry.yarnpkg.com/@evenrealities/sim-linux-arm64/-/sim-linux-arm64-0.9.5.tgz#275c263747f7cc4631490f959941689711283a27"
+  integrity sha512-HAYPupYYQ75d/+fevQtTk6ZNxNuU5/ZFJ/GUmd6mhIwsiiCAUr1rXyO1wJJwP59gQut/Y62rEdh950yzP+5oag==
 
-"@evenrealities/sim-win32-x64@0.7.3":
-  version "0.7.3"
-  resolved "https://registry.yarnpkg.com/@evenrealities/sim-win32-x64/-/sim-win32-x64-0.7.3.tgz#659a21466f45c405f638c409ef4f7af962ae0f92"
-  integrity sha512-ydQlGdYuYFR7weyYfziAQoJNO0012areZdR8ytP/xKCccds066wmNOkpgL4eP36J6xJu4lGOgbCojd+DT1vhDA==
+"@evenrealities/sim-linux-x64@0.9.5":
+  version "0.9.5"
+  resolved "https://registry.yarnpkg.com/@evenrealities/sim-linux-x64/-/sim-linux-x64-0.9.5.tgz#f0d23aca77ea28d61391b0c4030249210d16f150"
+  integrity sha512-N2Aoye8an5CWew7WaVREFXOtdt4cxta9pzpZq0ojd+IInGjBvTilqepPn5PJay8w3Al5m25G5nz+JT/KepTzgg==
+
+"@evenrealities/sim-win32-arm64@0.9.5":
+  version "0.9.5"
+  resolved "https://registry.yarnpkg.com/@evenrealities/sim-win32-arm64/-/sim-win32-arm64-0.9.5.tgz#bca3ac9d2f8f913ea16d3fa0b8f2fcf42b83daaf"
+  integrity sha512-lXCRa9cFz9YXzWhLlct3Qk7WpolUl/zbWZFfZYMYCaCnDT1i5ME1Obs4eQv65e/IPjNL7nu67Ff4Dwp1WCrG8g==
+
+"@evenrealities/sim-win32-x64@0.9.5":
+  version "0.9.5"
+  resolved "https://registry.yarnpkg.com/@evenrealities/sim-win32-x64/-/sim-win32-x64-0.9.5.tgz#4db685a4e775851652382e610191dcee266a307e"
+  integrity sha512-AwN4O1tOxFr+VwXKZjCHb353HyJOSHTlagnsgoOehabNY1p3GmlpUfwD2R30uSCKUNO4gEzEKtbkSCbncqcZ4g==
 
 "@jridgewell/sourcemap-codec@^1.5.5":
   version "1.5.5"
